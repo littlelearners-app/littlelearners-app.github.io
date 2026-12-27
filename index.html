@@ -134,4 +134,10 @@ mix(r.opts).forEach(o=>{const b=document.createElement('button');b.textContent=o
 if(o===r.ans){done=true;if(first)stars++;round++;b.style.background='var(--c)';msg.textContent='Yes! 🎉';say('Yes! Good job');const m=msg;setTimeout(()=>{if(m.isConnected)play(k)},1600)}
 else{first=false;b.style.background='#e53935';b.style.color='#fff';b.disabled=true;clip(WRONG);msg.textContent='❌ Try again'}};app.querySelector('.grid').append(b)})}
 home();
-</script></body></html>
+</script><script data-goatcounter="https://littlelearners.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(()=>{let sec=0;const marks={60:'used-1-min',300:'used-5-min',600:'used-10-min'};
+setInterval(()=>{if(document.visibilityState!=='visible')return;sec++;const m=marks[sec];
+if(m&&window.goatcounter&&goatcounter.count)goatcounter.count({path:m,title:m,event:true})},1000)})();
+</script>
+</body></html>
