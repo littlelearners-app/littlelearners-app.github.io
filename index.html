@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-theme="light"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Babudi</title>
@@ -23,6 +23,13 @@ canvas{width:70%;max-width:16rem;aspect-ratio:1;background:var(--card);border-ra
 .row{display:flex;gap:.6rem;justify-content:center;margin-top:.6rem}.row button{font-size:1.1rem;min-height:3.5rem}
 
 html,body{overscroll-behavior:none}canvas,.draw{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hero{margin:-1rem -1rem 1.2rem;padding:.9rem 1rem 1rem;background:#1e88e5;color:#fff;border-radius:0 0 2rem 2rem}
+.hero h1{display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:2.3rem;margin:0}
+.hero img{width:1.5em;height:1.5em;border-radius:.4em;border:3px solid #fff}
+.hero p{margin:.2rem 0 0;font-size:1.2rem}
+.menu.home{grid-template-columns:1fr 1fr;gap:.9rem}
+.menu.home button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:7.6rem;padding:.6rem;font-size:1.15rem;line-height:1.2}
+.menu.home span{font-size:2.8rem;line-height:1.2}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e88e5">
 </head><body><main id="app"><p>Loading…</p></main>
 <script src="data.js"></script>
@@ -94,8 +101,8 @@ svg.onpointermove=e=>{if(line)line.setAttribute('points',line.getAttribute('poin
 const R='#e53935',O='#fb8c00',Y='#fdd835',G='#43a047',B='#1e88e5',K='#ec407a',W='#8d6e63';
 const ex=document.createElement('div');ex.style.cssText='width:6.5rem;margin:0 auto .6rem;padding:.3rem;border:3px dashed currentColor;border-radius:1rem;font-size:.9rem';ex.innerHTML='Colour like this'+art(n);app.querySelector('h2').after(ex);
 [...ex.querySelector('svg').children].forEach((s,i)=>s.style.fill=(EX[n]||{Heart:[R],Elephant:[B,B,B,B,K,W],Star:[Y,O],House:[Y,R,W,B,B],Fish:[O,O,Y,B],Apple:[R,W,G]}[n])[i]);app.querySelector('#h').onclick=paintMenu;app.querySelector('#c').onclick=()=>paint(n)}
-function home(){au.pause();app.innerHTML='<h1><img src="icon-192.png" alt="" style="width:1.6em;height:1.6em;vertical-align:middle;border-radius:.35em;margin-right:.3em">Babudi</h1><h2>Pick a game</h2><div class="menu"></div>';
-[['paint','🎨 Painting','--c'],['story','📖 Story time','--b'],['abc','✏️ ABC sounds and tracing','--a'],['num','✍️ Number tracing','--c'],['word','🧩 Build a Word','--b'],['count','🔢 Counting','--a'],['shape','🔷 Shapes','--b'],['odd','🔍 Odd one out','--c']].forEach(([k,l,c])=>{const b=document.createElement('button');b.textContent=l;b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;k==='paint'?paintMenu():k==='story'?stories():k==='word'?word(0):k==='abc'?trace(0):k==='num'?trace(0,true):play(k)};app.lastChild.append(b)})}
+function home(){au.pause();app.innerHTML='<div class="hero"><h1><img src="icon-192.png" alt="">Babudi</h1><p>Learn &amp; Play</p></div><div class="menu home"></div>';
+[['paint','🎨 Painting','--c'],['story','📖 Story time','--b'],['abc','✏️ ABC sounds and tracing','--a'],['num','✍️ Number tracing','--c'],['word','🧩 Build a Word','--b'],['count','🔢 Counting','--a'],['shape','🔷 Shapes','--b'],['odd','🔍 Odd one out','--c']].forEach(([k,l,c])=>{const b=document.createElement('button');const [e,...w]=l.split(' ');b.innerHTML='<span>'+e+'</span>'+w.join(' ');b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;k==='paint'?paintMenu():k==='story'?stories():k==='word'?word(0):k==='abc'?trace(0):k==='num'?trace(0,true):play(k)};app.lastChild.append(b)})}
 const words='Apple 🍎,Ball ⚽,Cat 🐱,Dog 🐶,Egg 🥚,Fish 🐟,Grapes 🍇,Hat 🎩,Igloo 🛖,Jug 🏺,Kite 🪁,Lion 🦁,Mango 🥭,Nest 🪺,Orange 🍊,Parrot 🦜,Queen 👸,Rabbit 🐰,Sun ☀️,Tiger 🐯,Umbrella ☂️,Van 🚐,Watch ⌚,Box 📦,Yo-yo 🪀,Zebra 🦓'.split(',');
 const PRAISE=D[88],HELP=D[89],NUM=[D[90], D[91], D[92], D[93], D[94], D[95], D[96], D[97], D[98], D[99]];
 let told=false;
