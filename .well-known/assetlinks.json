@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "in.babudi.app",
+        "sha256_cert_fingerprints": ["9A:AF:0A:D7:87:51:F7:84:78:19:9D:DD:BB:61:F6:D1:CF:77:BE:25:9B:53:F2:DA:04:F9:EA:D9:99:D0:DB:9C"]
+      }
+    }]
