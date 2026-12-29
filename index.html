@@ -30,6 +30,7 @@ html,body{overscroll-behavior:none}canvas,.draw{touch-action:none;-webkit-user-s
 .menu.home{grid-template-columns:1fr 1fr;gap:.9rem}
 .menu.home button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:7.6rem;padding:.6rem;font-size:1.15rem;line-height:1.2}
 .menu.home span{font-size:2.8rem;line-height:1.2}
+.menu.home button:last-child:nth-child(odd){grid-column:1/-1}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e88e5">
 </head><body><main id="app"><p>Loading…</p></main>
 <script src="data.js"></script>
@@ -43,9 +44,56 @@ const rnd=a=>a[Math.random()*a.length|0];
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 function buzz(){try{const c=buzz.c||(buzz.c=new AudioContext()),o=c.createOscillator(),g=c.createGain();c.resume();o.type='square';o.frequency.value=160;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.35)}catch(e){}}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+let countMax=5,lastN=0;
+function countMenu(){au.pause();app.innerHTML='<div class="bar"><button>🏠 Home</button></div><h2>🔢 Count up to…</h2><div class="menu"></div>';
+app.querySelector('button').onclick=home;
+[[5,'--c'],[10,'--a'],[20,'--b']].forEach(([m,c])=>{const b=document.createElement('button');b.textContent='Up to '+m;b.style.background=`var(${c})`;b.onclick=()=>{countMax=m;stars=0;round=0;play('count')};app.querySelector('.menu').append(b)})}
+const JIG=[['Car','#bfe6ff','#8d939c'],['Boat','#bfe6ff','#2bb3c0'],['Butterfly','#d6f5ff','#7cc96b'],['Rocket','#2b2f6b','#6d5a9e'],['Cat','#ffe0ec','#c99a6b'],['Train','#cdeaff','#79b95c'],['Balloon','#aee0ff','#9bd36f'],['Snowman','#7fa8d9','#f2f8ff'],['Ice cream','#fff1b8','#f7a8c4'],['Mushroom','#d9f2c4','#5da84e']];
+let jigN=2;
+function scene([n,sky,ground]){let i=0;const art=PICS[n].replace(/<(circle|path|rect|ellipse)/g,(m,t)=>`<${t} fill="${EX[n][i++%EX[n].length]}"`);
+return `<rect width="300" height="300" fill="${sky}"/><path d="M0 215Q75 190 150 215T300 210V300H0Z" fill="${ground}"/><circle cx="260" cy="40" r="24" fill="#ffd54f"/><path d="M20 50q0-18 20-16q6-20 30-12q22-4 22 16q16 2 12 16H24q-10 0-4-4Z" fill="#fff"/><circle cx="35" cy="265" r="12" fill="#ff7a9a"/><circle cx="265" cy="262" r="15" fill="#ffcf33"/><circle cx="150" cy="282" r="9" fill="#fff"/><g transform="translate(35 40) scale(1.15)" stroke="#222" stroke-width="3" stroke-linejoin="round">${art}</g>`}
+// one jigsaw outline; neighbours share each edge, one with a tab and one with the matching hole
+function piecePath(c,r,n){const s=300/n,x=c*s,y=r*s,sign=(a,b)=>(a+b)%2?1:-1;
+const edge=(x1,y1,x2,y2,t)=>{if(!t)return `L${x2} ${y2}`;const dx=x2-x1,dy=y2-y1,p=(u,v)=>`${x1+dx*u+dy*v*t} ${y1+dy*u-dx*v*t}`;
+return `L${p(.36,0)}C${p(.46,.06)} ${p(.24,.23)} ${p(.5,.23)}C${p(.76,.23)} ${p(.54,.06)} ${p(.64,0)}L${x2} ${y2}`};
+return `M${x} ${y}`+edge(x,y,x+s,y,r?-sign(c,r-1):0)+edge(x+s,y,x+s,y+s,c<n-1?sign(c,r):0)+edge(x+s,y+s,x,y+s,r<n-1?sign(c,r):0)+edge(x,y+s,x,y,c?-sign(c-1,r):0)+'Z'}
+function puzzleMenu(){au.pause();app.innerHTML='<div class="bar"><button>🏠 Home</button><span></span></div><h2>🧩 Pick a puzzle</h2><div class="row" id="lv"></div><div class="grid" style="margin-top:.8rem"></div>';
+app.querySelector('button').onclick=home;
+[[2,'4 pieces'],[3,'9 pieces']].forEach(([n,t])=>{const b=document.createElement('button');b.textContent=(jigN===n?'✓ ':'')+t;b.onclick=()=>{jigN=n;puzzleMenu()};app.querySelector('#lv').append(b)});
+JIG.forEach((p,i)=>{const b=document.createElement('button');b.style.padding='.5rem';b.setAttribute('aria-label',p[0]);b.innerHTML=`<svg viewBox="0 0 300 300" style="width:100%;border-radius:1rem">${scene(p)}</svg>`;b.onclick=()=>puzzle(i);app.querySelector('.grid').append(b)})}
+function puzzle(i){au.onended=null;au.pause();const n=jigN,s=300/n,m=s*.25,art=scene(JIG[i]);let left=n*n;
+app.innerHTML=`<div class="bar"><button id="h">⬅️ Puzzles</button><button id="nx">Next ➡️</button></div><p id="msg" aria-live="polite">👉 Drag each piece to its place</p><svg id="board" viewBox="0 0 300 300" style="width:min(100%,${n===2?19:16}rem);background:#fff;border-radius:.6rem;box-shadow:0 0 0 5px #b07a3c"><g opacity=".25">${art}</g></svg><div id="tray" style="display:grid;grid-template-columns:repeat(${n===2?2:3},1fr);gap:.4rem;margin-top:1rem"></div>`;
+app.querySelector('#h').onclick=puzzleMenu;app.querySelector('#nx').onclick=()=>puzzle((i+1)%JIG.length);
+const board=app.querySelector('#board'),msg=app.querySelector('#msg'),cells=[];
+for(let r=0;r<n;r++)for(let c=0;c<n;c++){cells.push([c,r]);board.insertAdjacentHTML('beforeend',`<path d="${piecePath(c,r,n)}" fill="none" stroke="#17325c" stroke-opacity=".45" stroke-width="2"/>`)}
+mix(cells).forEach(([c,r])=>{const d=piecePath(c,r,n),id=`j${c}${r}`,slot=document.createElement('div');slot.style.cssText='display:flex;justify-content:center';
+slot.innerHTML=`<svg class="draw pc" data-c="${c}" data-r="${r}" viewBox="${c*s-m} ${r*s-m} ${s+2*m} ${s+2*m}" style="width:100%;max-width:${n===2?8.5:5.8}rem;cursor:grab;overflow:visible;filter:drop-shadow(0 2px 3px #0006)"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${art}</g><path d="${d}" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
+app.querySelector('#tray').append(slot);const pc=slot.firstChild;let on=false;
+const move=e=>{const w=parseFloat(pc.style.width);pc.style.left=e.clientX-w/2+'px';pc.style.top=e.clientY-w/2+'px'};
+const back=()=>{pc.style.position=pc.style.left=pc.style.top=pc.style.zIndex='';pc.style.width='100%';pc.style.maxWidth=(n===2?8.5:5.8)+'rem';slot.style.height=''};
+pc.onpointerdown=e=>{e.preventDefault();on=true;au.onended=null;slot.style.height=slot.offsetHeight+'px';pc.setPointerCapture(e.pointerId);const k=board.getBoundingClientRect().width/300;
+pc.style.position='fixed';pc.style.zIndex=9;pc.style.maxWidth='none';pc.style.width=(s+2*m)*k+'px';move(e)};
+pc.onpointermove=e=>{if(on)move(e)};pc.onpointercancel=()=>{on=false;back()};
+pc.onpointerup=e=>{if(!on)return;on=false;const q=board.getBoundingClientRect(),k=q.width/300,x=(e.clientX-q.left)/k,y=(e.clientY-q.top)/k;
+if(Math.hypot(x-(c+.5)*s,y-(r+.5)*s)<s*.45){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=pc.innerHTML;g.querySelector('path[stroke]').setAttribute('stroke-width','1.5');board.append(g);pc.remove();
+if(--left){msg.textContent='Yes! 🎉'}else{msg.textContent='⭐ Well done!';say('Well done!');app.querySelector('#tray').remove()}}
+else{back();if(x>0&&y>0&&x<300&&y<300){clip(WRONG);msg.textContent='❌ Try another place'}}}})}
+const num=(a,b)=>a+(Math.random()*(b-a+1)|0),FR=['🍎','🥭','🍓','🎈','⭐'];
+const near=n=>mix([n-3,n-2,n-1,n+1,n+2,n+3].filter(x=>x>0)).slice(0,3).concat(n).map(String);
+const box=(f,n,x=0)=>`<span style="display:inline-block;vertical-align:middle;background:#fff;border-radius:.8rem;padding:.3rem .5rem;margin:.2rem;max-width:11.5rem">${f.repeat(n)}${`<span style="opacity:.25">${f}</span>`.repeat(x)}</span>`;
+const sum=(q,pic,line,n)=>({q,show:`<div style="font-size:1.8rem;line-height:1.5">${pic}</div><div style="font-size:2rem;font-weight:700">${line} = ?</div>`,ans:String(n),opts:near(n)});
+function mathMenu(){au.pause();app.innerHTML='<div class="bar"><button>🏠 Home</button></div><h2>➕ Easy Maths</h2><div class="menu"></div><p>✖️ ➗ are for bigger children</p>';
+app.querySelector('button').onclick=home;
+[['plus','➕ Plus: put together','--c'],['minus','➖ Minus: take away','--a'],['times','✖️ Multiply: same groups','--b'],['share','➗ Divide: share equally','--c']].forEach(([k,t,c])=>{const b=document.createElement('button');b.textContent=t;b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;play(k)};app.querySelector('.menu').append(b)})}
 const games={
-count(){const n=1+(Math.random()*5|0),f=rnd(['🍎','🥭','🐠','⭐','🎈']);
-return{q:'How many can you count?',show:f.repeat(n),ans:String(n),opts:mix([1,2,3,4,5].filter(x=>x!==n)).slice(0,3).concat(n).map(String)}},
+plus(){const a=num(1,5),b=num(1,5),f=rnd(FR);return sum(`${a} and ${b} more. How many in all?`,box(f,a)+' ➕ '+box(f,b),`${a} + ${b}`,a+b)},
+minus(){const a=num(2,9),b=num(1,a-1),f=rnd(FR);return sum(`${a}, take away ${b}. How many are left?`,box(f,a-b,b)+`<div style="font-size:1rem">faded = taken away</div>`,`${a} − ${b}`,a-b)},
+times(){const a=num(2,3),b=num(2,4),f=rnd(FR);return sum(`${a} groups of ${b}. How many in all?`,box(f,b).repeat(a),`${a} × ${b}`,a*b)},
+share(){const g=num(2,3),e=num(1,4),f=rnd(FR);return sum(`${g*e} shared into ${g} boxes. How many in each box?`,box(f,e).repeat(g),`${g*e} ÷ ${g}`,e)},
+count(){let n;do n=1+(Math.random()*countMax|0);while(n===lastN);lastN=n;const f=rnd(['🍎','🥭','🐠','⭐','🎈']),rows=[];
+for(let i=0;i<n;i+=5)rows.push(f.repeat(Math.min(5,n-i)));
+const near=[...Array(countMax)].map((_,i)=>i+1).filter(x=>x!==n&&Math.abs(x-n)<=4);
+return{q:'How many can you count?',show:`<div style="font-size:${n>10?2.2:2.8}rem;line-height:1.4">${rows.join('<br>')}</div>`,ans:String(n),opts:mix(near).slice(0,3).concat(n).map(String)}},
 shape(){const s=[['🔴','circle'],['🟥','square'],['🔺','triangle'],['⭐','star'],['💜','heart']],p=mix(s).slice(0,4),t=rnd(p);
 return{q:'Find the '+t[1],show:t[0],ans:t[0],opts:p.map(x=>x[0])}},
 odd(){const g=mix([['🐶','🐱','🐮','🐘'],['🍎','🍌','🥭','🍇'],['🚗','🚌','🚲','🚂']]),same=mix(g[0]).slice(0,3),o=rnd(g[1]);
@@ -102,7 +150,7 @@ const R='#e53935',O='#fb8c00',Y='#fdd835',G='#43a047',B='#1e88e5',K='#ec407a',W=
 const ex=document.createElement('div');ex.style.cssText='width:6.5rem;margin:0 auto .6rem;padding:.3rem;border:3px dashed currentColor;border-radius:1rem;font-size:.9rem';ex.innerHTML='Colour like this'+art(n);app.querySelector('h2').after(ex);
 [...ex.querySelector('svg').children].forEach((s,i)=>s.style.fill=(EX[n]||{Heart:[R],Elephant:[B,B,B,B,K,W],Star:[Y,O],House:[Y,R,W,B,B],Fish:[O,O,Y,B],Apple:[R,W,G]}[n])[i]);app.querySelector('#h').onclick=paintMenu;app.querySelector('#c').onclick=()=>paint(n)}
 function home(){au.pause();app.innerHTML='<div class="hero"><h1><img src="icon-192.png" alt="">Babudi</h1><p>Learn &amp; Play</p></div><div class="menu home"></div>';
-[['paint','🎨 Painting','--c'],['story','📖 Story time','--b'],['abc','✏️ ABC sounds and tracing','--a'],['num','✍️ Number tracing','--c'],['word','🧩 Build a Word','--b'],['count','🔢 Counting','--a'],['shape','🔷 Shapes','--b'],['odd','🔍 Odd one out','--c']].forEach(([k,l,c])=>{const b=document.createElement('button');const [e,...w]=l.split(' ');b.innerHTML='<span>'+e+'</span>'+w.join(' ');b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;k==='paint'?paintMenu():k==='story'?stories():k==='word'?word(0):k==='abc'?trace(0):k==='num'?trace(0,true):play(k)};app.lastChild.append(b)})}
+[['paint','🎨 Painting','--c'],['story','📖 Story time','--b'],['abc','✏️ ABC sounds and tracing','--a'],['num','✍️ Number tracing','--c'],['word','🔤 Build a Word','--b'],['count','🔢 Counting','--a'],['math','➕ Maths','--c'],['shape','🔷 Shapes','--b'],['odd','🔍 Odd one out','--c'],['jig','🧩 Puzzle','--a']].forEach(([k,l,c])=>{const b=document.createElement('button');const [e,...w]=l.split(' ');b.innerHTML='<span>'+e+'</span>'+w.join(' ');b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;k==='math'?mathMenu():k==='jig'?puzzleMenu():k==='paint'?paintMenu():k==='story'?stories():k==='word'?word(0):k==='count'?countMenu():k==='abc'?trace(0):k==='num'?trace(0,true):play(k)};app.lastChild.append(b)})}
 const words='Apple 🍎,Ball ⚽,Cat 🐱,Dog 🐶,Egg 🥚,Fish 🐟,Grapes 🍇,Hat 🎩,Igloo 🛖,Jug 🏺,Kite 🪁,Lion 🦁,Mango 🥭,Nest 🪺,Orange 🍊,Parrot 🦜,Queen 👸,Rabbit 🐰,Sun ☀️,Tiger 🐯,Umbrella ☂️,Van 🚐,Watch ⌚,Box 📦,Yo-yo 🪀,Zebra 🦓'.split(',');
 const PRAISE=D[88],HELP=D[89],NUM=[D[90], D[91], D[92], D[93], D[94], D[95], D[96], D[97], D[98], D[99]];
 let told=false;
@@ -127,8 +175,8 @@ $('#h').onclick=home;$('#nm').onclick=name;if(!num)$('#s').onclick=()=>{au.onend
 $('#c').onclick=()=>{$('#msg').textContent='';reset()};
 $('#p').onclick=()=>trace((i+n-1)%n,num);$('#n').onclick=()=>trace((i+1)%n,num);
 if(num||told)name();else{told=true;clip(HELP);au.onended=()=>{au.onended=null;if(cv.isConnected)name()}}}
-const PH={"b": D[100], "a": D[101], "t": D[102], "c": D[103], "h": D[104], "m": D[105]},BL=[D[106], D[107], D[108], D[109]];
-const BW=[['bat','🦇'],['cat','🐱'],['hat','🎩'],['mat','🟫']];let hint=true;
+const PH={"b": D[100], "a": D[101], "t": D[102], "c": D[103], "h": D[104], "m": D[105], "p": D[110], "i": D[111], "n": D[112], "g": D[113], "s": D[114], "d": D[115], "o": D[116], "u": D[117], "e": D[118], "f": D[119], "x": D[120]},BL=[D[106], D[107], D[108], D[109], D[121], D[122], D[123], D[124], D[125], D[126], D[127], D[128], D[129], D[130], D[131], D[132]];
+const BW=[['bat','🦇'],['cat','🐱'],['hat','🎩'],['mat','🟫'],['pin','📌'],['pig','🐷'],['sit','🪑'],['dog','🐶'],['pot','🍲'],['sun','☀️'],['cup','☕'],['bus','🚌'],['hen','🐔'],['bed','🛏️'],['net','🥅'],['fox','🦊']];let hint=true;
 function word(i){au.onended=null;const [w,pic]=BW[i];let pos=0;
 app.innerHTML=`<div class="bar"><button id="h">🏠 Home</button><button id="t">${hint?'👁️ Hint on':'🙈 Hint off'}</button></div><h2>🧩 Build a Word</h2><div class="show">${pic}</div><div class="row" id="box"></div><p id="msg" aria-live="polite">👉 Tap the letters to hear and build</p><div class="row" id="tiles"></div><div class="row"><button id="bl">🔊 Word</button><button id="n">Next ➡️</button></div>`;
 const $=s=>app.querySelector(s),cell='min-width:4rem;font-size:2.2rem';
