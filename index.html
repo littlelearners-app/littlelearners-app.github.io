@@ -31,6 +31,10 @@ html,body{overscroll-behavior:none}canvas,.draw{touch-action:none;-webkit-user-s
 .menu.home button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:7.6rem;padding:.6rem;font-size:1.15rem;line-height:1.2}
 .menu.home span{font-size:2.8rem;line-height:1.2}
 .menu.home button:last-child:nth-child(odd){grid-column:1/-1}
+.hero{margin-bottom:.6rem;padding:.5rem 1rem}.hero h1{font-size:1.8rem}.hero p{margin:0;font-size:1rem}
+.menu.home{gap:.55rem}.menu.home button{min-height:clamp(4.4rem,11.5vh,7.6rem);padding:.25rem;gap:0;font-size:1rem;line-height:1.1}
+.menu.home span{font-size:clamp(1.6rem,4.6vh,2.8rem);line-height:1.15}
+main:has(.menu.home){padding-bottom:0}main:has(.menu.home)~button{margin:.6rem auto!important;min-height:2.6rem!important;padding:.4rem 1rem}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e88e5">
 </head><body><main id="app"><p>Loading…</p></main>
 <script src="data.js"></script>
