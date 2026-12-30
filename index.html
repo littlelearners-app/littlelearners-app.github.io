@@ -41,7 +41,8 @@ main:has(.paint){padding:.4rem .3rem}
 .paint .row{margin:0}.paint h2{margin:0;flex:1;font-size:1.05rem;white-space:nowrap}
 .paint .bar{padding:0 .3rem}.paint .bar button{min-height:2.4rem;min-width:3rem;padding:.1rem .6rem;font-size:1.1rem;border-radius:.9rem}
 .paint .tools{align-items:center;padding:0 .3rem}.paint .tools button{min-height:2.4rem;padding:.1rem .6rem;font-size:.95rem;border-radius:.9rem}
-.paint .ex{width:2.9rem;border:2px dashed currentColor;border-radius:.8rem;padding:.15rem;line-height:0}
+.paint .ex{width:6.5rem;padding:.3rem;border:3px dashed currentColor;border-radius:1rem;font-size:.9rem}
+.paint .bar{align-items:flex-start}
 .paint .board{flex:1 1 0;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
 .paint .board svg{width:min(100cqw,100cqh)!important;height:min(100cqw,100cqh)}
 .paint #pal{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;padding:0 .4rem .35rem}
@@ -151,7 +152,7 @@ add('Train','RBYWUU',Q(20,85,110,65)+Q(130,45,55,105)+Q(142,60,30,32)+Q(40,45,25
 const art=n=>`<svg viewBox="0 0 200 200" role="img" aria-label="${n}" style="width:100%;fill:#fff;stroke:#222;stroke-width:4;stroke-linejoin:round">${PICS[n]}</svg>`;
 const COLN=[D[80], D[81], D[82], D[83], D[84], D[85], D[86], D[87]];
 function paintMenu(){au.pause();app.innerHTML='<div class="bar"><button>🏠 Home</button><span></span></div><h2>Pick a picture</h2><div class="grid"></div>';app.querySelector('button').onclick=home;Object.keys(PICS).forEach(n=>{const b=document.createElement('button');b.innerHTML=art(n);b.onclick=()=>paint(n);app.querySelector('.grid').append(b)})}
-function paint(n){let col='#e53935';app.innerHTML=`<div class="paint"><div class="bar"><button id="h" aria-label="Pictures">⬅️</button><button id="pv" aria-label="Previous">◀</button><div class="ex" aria-label="Colour like this">${art(n)}</div><button id="nx" aria-label="Next">▶</button><button id="c" aria-label="Clear">🧽</button></div><div class="board">${art(n)}</div><div id="pal"></div></div>`;scrollTo(0,0);
+function paint(n){let col='#e53935';app.innerHTML=`<div class="paint"><div class="bar"><button id="h" aria-label="Pictures">⬅️</button><button id="pv" aria-label="Previous">◀</button><div class="ex">Colour like this${art(n)}</div><button id="nx" aria-label="Next">▶</button><button id="c" aria-label="Clear">🧽</button></div><div class="board">${art(n)}</div><div id="pal"></div></div>`;scrollTo(0,0);
 ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#8d6e63'].forEach((c,i)=>{const b=document.createElement('button');b.style.cssText=`background:${c};color:#fff;min-height:3.5rem;padding:0`;b.setAttribute('aria-label',['red','orange','yellow','green','blue','purple','pink','brown'][i]);b.textContent=i?'':'✓';b.onclick=()=>{au.onended=null;clip(COLN[i]);col=c;app.querySelectorAll('#pal button').forEach(x=>x.textContent='');b.textContent='✓'};app.querySelector('#pal').append(b)});
 let finger=true,line=null;const svg=app.querySelector('.board svg'),NS='http://www.w3.org/2000/svg',el=t=>document.createElementNS(NS,t);svg.classList.add('draw');
 const row=document.createElement('div');row.className='row tools';app.querySelector('#pal').before(row);
