@@ -161,12 +161,14 @@ const at=e=>{const r=svg.getBoundingClientRect();const v=svg.viewBox.baseVal;ret
 const bb=svg.getBBox(),side=Math.max(bb.width,bb.height)+10;svg.setAttribute('viewBox',`${bb.x+bb.width/2-side/2} ${bb.y+bb.height/2-side/2} ${side} ${side}`);const shapes=[...svg.children],pts=shapes.map(()=>[]),sp=svg.createSVGPoint();for(let y=2;y<200;y+=3)for(let x=2;x<200;x+=3){sp.x=x;sp.y=y;for(let k=shapes.length-1;k>=0;k--)if(shapes[k].isPointInFill(sp)){pts[k].push({x,y,c:''});break}}
 let cheered=false,cur=0,prev=null;const tint=document.createElement('i'),rgb=c=>{if(!c)return'';tint.style.color=c;return tint.style.color};
 const match=i=>{const want=ex.querySelector('svg').children[i].style.fill;return pts[i].filter(d=>rgb(d.c)===want).length>=pts[i].length*.98};
+const right=(i,c)=>rgb(c)===ex.querySelector('svg').children[i].style.fill;
+const no=()=>{au.onended=null;clip(WRONG);ex.animate([{transform:'scale(1)'},{transform:'scale(1.15) rotate(-6deg)'},{transform:'scale(1.15) rotate(6deg)'},{transform:'scale(1)'}],{duration:600})};
 const check=()=>{if(cheered||!pts.every((p,i)=>match(i)))return;cheered=true;celebrate()};
 const mark=(a,b)=>{const P=pts[cur],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/5)||1;for(let k=0;k<=steps;k++){const x=a[0]+(b[0]-a[0])*k/steps,y=a[1]+(b[1]-a[1])*k/steps;P.forEach(d=>{if(Math.hypot(d.x-x,d.y-y)<12)d.c=col})}};
 const layer=(s,i)=>{if(!s.g){const cp=el('clipPath');cp.id='cp'+i;cp.append(s.cloneNode());const o=s.cloneNode();o.style.fill='none';o.style.pointerEvents='none';s.g=el('g');s.g.setAttribute('clip-path','url(#cp'+i+')');s.g.style.pointerEvents='none';s.after(cp,s.g,o)}};
 const key='bb-paint-'+n,save=()=>{try{localStorage.setItem(key,JSON.stringify(shapes.map(s=>[s.style.fill,s.g?[...s.g.children].map(l=>[l.style.stroke,l.getAttribute('points')]):[]])))}catch(e){}};
 const stroke=(s,c,points)=>{const l=el('polyline');l.style.cssText=`fill:none;stroke:${c};stroke-width:24;stroke-linecap:round;stroke-linejoin:round`;l.setAttribute('points',points);s.g.append(l);return l};
-shapes.forEach((s,i)=>{s.addEventListener('touchstart',e=>{if(finger)e.preventDefault()},{passive:false});s.onpointerdown=e=>{if(!finger){s.style.fill=col;if(s.g)s.g.textContent='';pts[i].forEach(d=>d.c=col);check();save();return}
+shapes.forEach((s,i)=>{s.addEventListener('touchstart',e=>{if(finger)e.preventDefault()},{passive:false});s.onpointerdown=e=>{if(!right(i,col)){no();return}if(!finger){s.style.fill=col;if(s.g)s.g.textContent='';pts[i].forEach(d=>d.c=col);check();save();return}
 layer(s,i);
 line=stroke(s,col,at(e)+' '+at(e));svg.setPointerCapture(e.pointerId);cur=i;prev=at(e).split(',').map(Number);mark(prev,prev)}});
 svg.onpointermove=e=>{if(!line)return;const q=at(e);line.setAttribute('points',line.getAttribute('points')+' '+q);const b=q.split(',').map(Number);mark(prev,b);prev=b};svg.onpointerup=svg.onpointercancel=()=>{if(!line)return;line=null;check();save()};
@@ -175,7 +177,7 @@ const title=document.createElement('h2');title.textContent=n;row.firstChild.afte
 const R='#e53935',O='#fb8c00',Y='#fdd835',G='#43a047',B='#1e88e5',K='#ec407a',W='#8d6e63';
 const ex=app.querySelector('.ex');
 [...ex.querySelector('svg').children].forEach((s,i)=>s.style.fill=(EX[n]||{Heart:[R],Elephant:[B,B,B,B,K,W],Star:[Y,O],House:[Y,R,W,B,B],Fish:[O,O,Y,B],Apple:[R,W,G]}[n])[i]);app.querySelector('#h').onclick=paintMenu;app.querySelector('#c').onclick=()=>{try{localStorage.removeItem(key)}catch(e){}paint(n)};
-try{const old=JSON.parse(localStorage.getItem(key)||'[]'),chosen=col;old.forEach(([f,lines],i)=>{const s=shapes[i];if(!s)return;if(f){s.style.fill=f;pts[i].forEach(d=>d.c=f)}lines.forEach(([c,points])=>{layer(s,i);stroke(s,c,points);col=c;cur=i;const q=points.split(' ').map(x=>x.split(',').map(Number));q.forEach((x,k)=>mark(q[k-1]||x,x))})});col=chosen;
+try{const old=JSON.parse(localStorage.getItem(key)||'[]'),chosen=col;old.forEach(([f,lines],i)=>{const s=shapes[i];if(!s)return;if(f&&right(i,f)){s.style.fill=f;pts[i].forEach(d=>d.c=f)}lines.filter(l=>right(i,l[0])).forEach(([c,points])=>{layer(s,i);stroke(s,c,points);col=c;cur=i;const q=points.split(' ').map(x=>x.split(',').map(Number));q.forEach((x,k)=>mark(q[k-1]||x,x))})});col=chosen;
 if(old.length&&pts.every((p,i)=>match(i))){cheered=true;title.textContent='⭐ '+n+' ⭐'}}catch(e){}}
 function pop(){try{const c=pop.c||(pop.c=new AudioContext());c.resume();[523,659,784,1047].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 // whole picture coloured: Done, a big star and a burst
