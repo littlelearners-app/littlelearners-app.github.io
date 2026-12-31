@@ -80,11 +80,10 @@ const edge=(x1,y1,x2,y2,t)=>{if(!t)return `L${x2} ${y2}`;const dx=x2-x1,dy=y2-y1
 return `L${p(.36,0)}C${p(.46,.06)} ${p(.24,.23)} ${p(.5,.23)}C${p(.76,.23)} ${p(.54,.06)} ${p(.64,0)}L${x2} ${y2}`};
 return `M${x} ${y}`+edge(x,y,x+s,y,r?-sign(c,r-1):0)+edge(x+s,y,x+s,y+s,c<n-1?sign(c,r):0)+edge(x+s,y+s,x,y+s,r<n-1?sign(c,r):0)+edge(x,y+s,x,y,c?-sign(c-1,r):0)+'Z'}
 // one-by-one unlocking: finished pictures stay open, plus the next one
-const DONE={};let OPENALL=false;try{OPENALL=localStorage.getItem('bb-all')==='1'}catch(e){}
+const DONE={};try{localStorage.removeItem('bb-all')}catch(e){}
 function doneList(k){if(!DONE[k]){try{DONE[k]=JSON.parse(localStorage.getItem('bb-done-'+k))}catch(e){}DONE[k]=DONE[k]||[]}return DONE[k]}
 function finish(k,n){const d=doneList(k);if(!d.includes(n)){d.push(n);try{localStorage.setItem('bb-done-'+k,JSON.stringify(d))}catch(e){}}}
-function isOpen(k,list,n){return OPENALL||doneList(k).includes(n)||n===list.find(x=>!doneList(k).includes(x))}
-function setAll(on){OPENALL=on;try{localStorage.setItem('bb-all',on?'1':'0')}catch(e){}}
+function isOpen(k,list,n){return doneList(k).includes(n)||n===list.find(x=>!doneList(k).includes(x))}
 function shake(x){buzz();if(x)x.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:350})}
 function tile(b,k,list,n,go){const open=isOpen(k,list,n),done=doneList(k).includes(n);b.style.position='relative';
 const badge=(t,css)=>{const x=document.createElement('span');x.textContent=t;x.style.cssText='position:absolute;line-height:1;'+css;b.append(x)};
@@ -340,7 +339,7 @@ line('Activity',days.map(d=>d.getDate()+'\n'+d.toLocaleString('en-IN',{month:'sh
 rows.forEach(([k,label])=>line(label,days.map(d=>(LOG[dayKey(d)]||{})[k]||'–')));
 line('Total',days.map(sum),true);line('Day',days.map(d=>face(sum(d))),true);
 show('report',el('h2',"My child's progress"),t,el('p','🌱 1–4: a start · 🙂 5–9: good · 🌟 10 or more: great','font-size:.9rem'),el('p','Each number is one finished picture, puzzle, tracing, word or story, or one correct answer. Saved only on this phone.','font-size:.85rem'),btn('Close',hide));box.style.padding='1.5rem .3rem'}
-function choose(){show('choose',btn("📊 My child's progress",report),el('h2','Set screen time limit'),el('p','When the time is over, the app locks so your child takes a break.'),...[5,10,20].map(n=>btn(n+' minutes',()=>{set(Date.now()+n*60000);hide()})),btn('No limit',()=>{set(0);hide()}),btn(OPENALL?'🔒 Unlock pictures one by one':'🔓 Open all puzzles and pictures',()=>{setAll(!OPENALL);hide();home()}),el('p','To keep your child in the app: Android, use App pinning. iPhone, use Guided Access.'),Object.assign(el('a','🔒 Privacy policy','display:block;margin:1rem;color:#1565c0'),{href:'privacy.html'}))}
+function choose(){show('choose',btn("📊 My child's progress",report),el('h2','Set screen time limit'),el('p','When the time is over, the app locks so your child takes a break.'),...[5,10,20].map(n=>btn(n+' minutes',()=>{set(Date.now()+n*60000);hide()})),btn('No limit',()=>{set(0);hide()}),el('p','To keep your child in the app: Android, use App pinning. iPhone, use Guided Access.'),Object.assign(el('a','🔒 Privacy policy','display:block;margin:1rem;color:#1565c0'),{href:'privacy.html'}))}
 function up(){au.pause();au.onended=null;document.querySelectorAll('video').forEach(v=>v.pause());show('up',el('div','🌳⚽','font-size:4rem'),el('h1','Time to play outside!'),el('p','Well done today. See you soon.'),el('p','👨‍👩‍👧 For parents: the screen time limit set for your child is over. This protects your child from long screen use.','background:#fff;color:#17325c;border-radius:14px;padding:.8rem;font-weight:800'),el('p','To allow more time, tap below and solve the sum. Otherwise it opens again tomorrow.'),btn('🔓 Parents: allow more time',()=>ask(up)))}
 open.onclick=()=>ask(hide);
 setInterval(()=>{const t=app.querySelector('h1');open.style.display=t&&t.textContent==='Babudi'?'block':'none';
