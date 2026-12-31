@@ -277,15 +277,15 @@ if(m&&window.goatcounter&&goatcounter.count)goatcounter.count({path:m,title:m,ev
 <script>
 (()=>{const K='ll-end',get=()=>{try{return +localStorage.getItem(K)||0}catch(e){return mem}},set=v=>{mem=v;try{localStorage.setItem(K,v)}catch(e){}};let mem=0;
 const el=(t,txt,css)=>{const x=document.createElement(t);x.textContent=txt||'';if(css)x.style.cssText=css;return x};
-const open=el('button','⏲️ Parents: play time','display:block;margin:1rem auto;font-size:1rem;min-height:3rem');document.body.append(open);
+const open=el('button','⏲️ Parents: screen time limit','display:block;margin:1rem auto;font-size:1rem;min-height:3rem');document.body.append(open);
 const box=el('div','','position:fixed;inset:0;z-index:10000;background:var(--bg);display:none;overflow:auto;padding:4rem 1rem;text-align:center');document.body.append(box);
 let mode='';
 const show=(m,...kids)=>{mode=m;box.replaceChildren(...kids);box.style.display='block'},hide=()=>{mode='';box.style.display='none'};
 const btn=(t,f)=>{const b=el('button',t,'margin:.4rem');b.onclick=f;return b};
 function ask(cancel){const a=6+(Math.random()*4|0),b=6+(Math.random()*4|0),i=el('input','','font-size:1.6rem;width:7rem;text-align:center;padding:.5rem');i.inputMode='numeric';i.setAttribute('aria-label','Answer');
 show('ask',el('h2','Parents only'),el('p',`What is ${a} × ${b}?`),i,el('br'),btn('OK',()=>{+i.value===a*b?choose():ask(cancel)}),btn('Cancel',cancel))}
-function choose(){show('choose',el('h2','Choose play time'),...[5,10,20].map(n=>btn(n+' minutes',()=>{set(Date.now()+n*60000);hide()})),btn('No limit',()=>{set(0);hide()}),el('p','To keep your child in the app: Android, use App pinning. iPhone, use Guided Access.'))}
-function up(){au.pause();au.onended=null;document.querySelectorAll('video').forEach(v=>v.pause());show('up',el('div','🌳⚽','font-size:4rem'),el('h1','Time to play outside!'),el('p','Well done today. See you soon.'),el('p','👨‍👩‍👧 Parents: to play again, tap below and solve the sum.','font-weight:800'),btn('🔓 Parents: unlock',()=>ask(up)))}
+function choose(){show('choose',el('h2','Set screen time limit'),el('p','When the time is over, the app locks so your child takes a break.'),...[5,10,20].map(n=>btn(n+' minutes',()=>{set(Date.now()+n*60000);hide()})),btn('No limit',()=>{set(0);hide()}),el('p','To keep your child in the app: Android, use App pinning. iPhone, use Guided Access.'))}
+function up(){au.pause();au.onended=null;document.querySelectorAll('video').forEach(v=>v.pause());show('up',el('div','🌳⚽','font-size:4rem'),el('h1','Time to play outside!'),el('p','Well done today. See you soon.'),el('p','👨‍👩‍👧 For parents: the screen time limit set for your child is over. This protects your child from long screen use.','background:#fff;color:#17325c;border-radius:14px;padding:.8rem;font-weight:800'),el('p','To allow more time, tap below and solve the sum. Otherwise it opens again tomorrow.'),btn('🔓 Parents: allow more time',()=>ask(up)))}
 open.onclick=()=>ask(hide);
 setInterval(()=>{const t=app.querySelector('h1');open.style.display=t&&t.textContent==='Babudi'?'block':'none';
 let end=get();if(end&&new Date(end).toDateString()!==new Date().toDateString()&&Date.now()>end){set(0);end=0;if(mode==='up'||mode==='ask')hide()}if(end&&Date.now()>=end){if(!mode)up();else if(mode==='up'){au.pause();document.querySelectorAll('video').forEach(v=>v.pause())}}},500)})();
