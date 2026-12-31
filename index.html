@@ -45,6 +45,9 @@ main:has(.paint){padding:.4rem .3rem}main:has(.paint)~button{display:none!import
 .paint .bar{align-items:flex-start}
 .paint .board{flex:1 1 0;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
 .paint .board svg{width:min(100cqw,100cqh)!important;height:min(100cqw,100cqh)}
+.paint{touch-action:none}.paint .tools{gap:.25rem;flex-wrap:nowrap}.paint .tools button{padding:.1rem .4rem;font-size:.85rem}.paint .tools button.turn{min-width:2.9rem;font-size:1.3rem;background:var(--c);color:#fff}.paint .tools h2{font-size:.95rem;min-width:0}
+.won{background:#ffd23f;color:#17325c;border-radius:.6rem;padding:0 .25rem}
+@media (max-width:345px){.paint .tools{gap:.15rem;padding:0 .15rem}.paint .tools button{font-size:.72rem;padding:.1rem .25rem}.paint .tools button.turn{min-width:2.2rem;font-size:1.1rem}.paint .tools h2{font-size:.8rem}.paint .tools h2.won{padding:0 .1rem}}
 .paint #pal{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;padding:0 .4rem .35rem}
 .paint #pal button{min-height:clamp(2.4rem,7vh,3.5rem)!important;border-radius:1rem}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e88e5">
@@ -216,11 +219,18 @@ line=stroke(s,col,at(e)+' '+at(e));svg.setPointerCapture(e.pointerId);cur=i;prev
 svg.onpointermove=e=>{if(!line)return;const q=at(e);line.setAttribute('points',line.getAttribute('points')+' '+q);const b=q.split(',').map(Number);mark(prev,b);prev=b};svg.onpointerup=svg.onpointercancel=()=>{if(!line)return;line=null;check();save()};
 const names=Object.keys(PICS),go=d=>paint(names[(names.indexOf(n)+d+names.length)%names.length]);app.querySelector('#pv').onclick=()=>go(-1);app.querySelector('#nx').onclick=()=>go(1);
 const title=document.createElement('h2');title.textContent=n;row.firstChild.after(title);
+// big arrows beside the picture name, where a child can see and reach them
+[['◀','Previous picture',-1],['▶','Next picture',1]].forEach(([t,label,d])=>{const b=document.createElement('button');b.className='turn';b.textContent=t;b.setAttribute('aria-label',label);b.onclick=()=>go(d);d<0?title.before(b):title.after(b)});
+// swipe left or right anywhere except on the drawing, where the finger is for colouring
+let from=null;const page=app.querySelector('.paint');
+page.addEventListener('pointerdown',e=>{from=svg.contains(e.target)?null:[e.clientX,e.clientY]});
+page.addEventListener('pointercancel',()=>{from=null});
+page.addEventListener('pointerup',e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];from=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
 const R='#e53935',O='#fb8c00',Y='#fdd835',G='#43a047',B='#1e88e5',K='#ec407a',W='#8d6e63';
 const ex=app.querySelector('.ex');
 [...ex.querySelector('svg').children].forEach((s,i)=>s.style.fill=(EX[n]||{Heart:[R],Elephant:[B,B,B,B,K,W],Star:[Y,O],House:[Y,R,W,B,B],Fish:[O,O,Y,B],Apple:[R,W,G]}[n])[i]);app.querySelector('#h').onclick=paintMenu;app.querySelector('#c').onclick=()=>{try{localStorage.removeItem(key)}catch(e){}paint(n)};
 try{const old=JSON.parse(localStorage.getItem(key)||'[]'),chosen=col;old.forEach(([f,lines],i)=>{const s=shapes[i];if(!s)return;if(f&&right(i,f)){s.style.fill=f;pts[i].forEach(d=>d.c=f)}lines.filter(l=>right(i,l[0])).forEach(([c,points])=>{layer(s,i);stroke(s,c,points);col=c;cur=i;const q=points.split(' ').map(x=>x.split(',').map(Number));q.forEach((x,k)=>mark(q[k-1]||x,x))})});col=chosen;
-if(old.length&&pts.every((p,i)=>match(i))){cheered=true;title.textContent='⭐ '+n+' ⭐'}}catch(e){}}
+if(old.length&&pts.every((p,i)=>match(i))){cheered=true;title.classList.add('won')}}catch(e){}}
 function pop(){try{const c=pop.c||(pop.c=new AudioContext());c.resume();[523,659,784,1047].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 // whole picture coloured: Done, a big star and a burst
 function celebrate(){const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9;display:flex;align-items:center;justify-content:center';
@@ -228,7 +238,7 @@ const card=document.createElement('div');card.innerHTML='<div style="font-size:7
 card.animate([{transform:'scale(0)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:600,easing:'ease-out'});
 for(let i=0;i<70;i++){const d=document.createElement('span'),a=Math.random()*6.283,r=90+Math.random()*220;d.textContent=rnd(['⭐','🎉','✨','🟡','🔴','🔵','🟢','💜']);d.style.cssText='position:absolute;left:50%;top:50%;font-size:'+(.9+Math.random())+'rem';box.append(d);
 d.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+90}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:1100+Math.random()*900,easing:'cubic-bezier(.15,.7,.4,1)',fill:'forwards'})}
-const h=app.querySelector('h2');h.textContent='⭐ '+h.textContent+' ⭐';pop();setTimeout(()=>say('Done! Very good'),450);setTimeout(()=>box.remove(),2800)}
+const h=app.querySelector('h2');h.classList.add('won');pop();setTimeout(()=>say('Done! Very good'),450);setTimeout(()=>box.remove(),2800)}
 function home(){au.pause();app.innerHTML='<div class="hero"><h1><img src="icon-192.png" alt="">Babudi</h1><p>Learn &amp; Play</p></div><div class="menu home"></div>';
 [['paint','🎨 Painting','--c'],['story','📖 Story time','--b'],['abc','✏️ ABC sounds and tracing','--a'],['num','✍️ Number tracing','--c'],['word','🔤 Build a Word','--b'],['count','🔢 Counting','--a'],['math','➕ Maths','--c'],['shape','🔷 Shapes','--b'],['odd','🔍 Odd one out','--c'],['jig','🧩 Puzzle','--a']].forEach(([k,l,c])=>{const b=document.createElement('button');const [e,...w]=l.split(' ');b.innerHTML='<span>'+e+'</span>'+w.join(' ');b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;k==='math'?mathMenu():k==='jig'?puzzleMenu():k==='paint'?paintMenu():k==='story'?stories():k==='word'?word(0):k==='count'?countMenu():k==='abc'?trace(0):k==='num'?trace(0,true):play(k)};app.lastChild.append(b)})}
 const words='Apple 🍎,Ball ⚽,Cat 🐱,Dog 🐶,Egg 🥚,Fish 🐟,Grapes 🍇,Hat 🎩,Igloo 🛖,Jug 🏺,Kite 🪁,Lion 🦁,Mango 🥭,Nest 🪺,Orange 🍊,Parrot 🦜,Queen 👸,Rabbit 🐰,Sun ☀️,Tiger 🐯,Umbrella ☂️,Van 🚐,Watch ⌚,Box 📦,Yo-yo 🪀,Zebra 🦓'.split(',');
