@@ -52,7 +52,12 @@ main:has(.paint){padding:.4rem .3rem}main:has(.paint)~button{display:none!import
 .paint #pal button{min-height:clamp(2.4rem,7vh,3.5rem)!important;border-radius:1rem}
 /* keep bottom buttons clear of the phone's own buttons */
 main:not(:has(.paint)):not(:has(.menu.home)){padding-bottom:3.5rem}main:has(.menu.home)~button{margin-bottom:2rem!important}
-.paint #pal{padding-bottom:1.5rem}canvas{max-width:min(16rem,32vh)}
+.paint #pal{padding-bottom:1.5rem}/* letter and number tracing: big board and thick pen for small hands */
+main:has(canvas){padding:.4rem .4rem 2.5rem}main:has(canvas)>div:nth-child(2),main:has(canvas)>p:not(#msg){display:none}
+main:has(canvas) h2{margin:.2rem 0;font-size:1.25rem}main:has(canvas) #s,main:has(canvas) #nm{min-height:2.6rem!important;font-size:1rem!important;padding:.3rem}
+main:has(canvas) .bar button{min-height:2.4rem;font-size:.9rem;padding:.2rem .7rem}main:has(canvas) .row button{min-height:2.8rem;font-size:1rem;padding:.3rem .8rem}
+main:has(canvas) #msg{margin:.2rem 0;min-height:1.6rem}main:has(canvas) .row{margin-top:.4rem}
+canvas{display:block;margin:auto;width:min(100%,max(15rem,calc(100dvh - 17rem)));max-width:30rem}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e88e5">
 </head><body><main id="app"><p>Loading…</p></main>
 <script src="data.js"></script>
@@ -275,23 +280,32 @@ function trace(i,num){const L=num?String(i+1):String.fromCharCode(65+i),n=num?10
 const title=num?`Number ${L} ${'⭐'.repeat(i+1)}`:`${L} ${L.toLowerCase()}: ${words[i]}`;
 app.innerHTML=`<div class="bar"><button id="h">🏠 Home</button><span></span></div><div style="font-size:2rem">👉 ${num?'🔤':'🔊'} 👂</div><div class="row">${num?'':'<button id="s" style="flex:1;font-size:1.6rem;min-height:5.5rem;background:var(--a);color:#17325c">🔊 Tap: Sound</button>'}<button id="nm" style="flex:1">🔤 Tap: Name</button></div><p>Then ☝️ draw ✏️</p><h2>${title}</h2><canvas width="300" height="300" aria-label="Trace ${L}"></canvas><p id="msg" aria-live="polite"></p><div class="row"><button id="p">⬅️ Back</button><button id="c">🧽 Clear</button><button id="n">Next ➡️</button></div>`;
 const cv=app.querySelector('canvas'),x=cv.getContext('2d'),$=s=>app.querySelector(s);let down=false,done=false,used=false,dots=[],total=0,good=0,last;
-const glyph=(c,col)=>{c.font=`800 ${L.length>1?190:230}px 'Baloo 2',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(L,150,160)};
-const reset=()=>{if(done)return;used=false;total=good=0;x.clearRect(0,0,300,300);glyph(x,'rgba(128,140,160,.35)');
+const glyph=(c,col)=>{c.font=`800 ${L.length>1?225:315}px 'Baloo 2',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(L,150,165,290)};
+let won=false,later;const reset=()=>{if(done)return;won=false;clearTimeout(later);used=false;total=good=0;x.clearRect(0,0,300,300);glyph(x,'rgba(128,140,160,.35)');
 const o=document.createElement('canvas');o.width=o.height=300;const q=o.getContext('2d');glyph(q,'#000');const d=q.getImageData(0,0,300,300).data;dots=[];
 for(let y=4;y<300;y+=10)for(let X=4;X<300;X+=10)if(d[(y*300+X)*4+3]>128)dots.push({x:X,y,hit:false})};
 reset();document.fonts&&document.fonts.ready.then(()=>{if(cv.isConnected&&!used)reset()});
 const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
-const mark=(a,b)=>{total++;let near=false;for(const d of dots){const k=Math.hypot(d.x-a,d.y-b);if(k<24)d.hit=true;if(k<20)near=true}if(near)good++};
+const mark=(a,b)=>{total++;let near=false;for(const d of dots){const k=Math.hypot(d.x-a,d.y-b);if(k<30)d.hit=true;if(k<25)near=true}if(near)good++};
 let wait;cv.onpointerdown=e=>{if(done)return;clearTimeout(wait);down=true;used=true;cv.setPointerCapture(e.pointerId);last=at(e);mark(...last)};
 cv.onpointermove=e=>{if(!down||done)return;const p=at(e),steps=Math.ceil(Math.hypot(p[0]-last[0],p[1]-last[1])/8)||1;
-x.lineWidth=18;x.lineCap=x.lineJoin='round';x.strokeStyle='#ff5c85';x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();
+x.lineWidth=34;x.lineCap=x.lineJoin='round';x.strokeStyle='#ff5c85';x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();
 for(let s=1;s<=steps;s++)mark(last[0]+(p[0]-last[0])*s/steps,last[1]+(p[1]-last[1])*s/steps);last=p};
-cv.onpointerup=cv.onpointercancel=()=>{down=false;if(dots.length&&dots.filter(d=>d.hit).length/dots.length>.7&&good/total>.5){if($('#msg').textContent!=='⭐ Great drawing!')note(num?'num':'abc');$('#msg').textContent='⭐ Great drawing!'}};
+cv.onpointerup=cv.onpointercancel=()=>{down=false;if(dots.length&&dots.filter(d=>d.hit).length/dots.length>.7&&good/total>.5){if($('#msg').textContent!=='⭐ Great drawing!')note(num?'num':'abc');$('#msg').textContent='⭐ Great drawing!'}
+if(!won&&dots.length&&dots.filter(d=>d.hit).length/dots.length>.82&&good/total>.5){won=true;reward(num?'⭐'.repeat(i+1):words[i].split(' ')[1]);
+later=setTimeout(()=>{if(cv.isConnected){au.onended=null;clip(num?NUM[i]:AS[i])}},500)}};
 au.onended=null;const name=()=>{au.onended=null;clip(num?NUM[i]:AN[i])};
 $('#h').onclick=home;$('#nm').onclick=name;if(!num)$('#s').onclick=()=>{au.onended=null;clip(AS[i])};
 $('#c').onclick=()=>{$('#msg').textContent='';reset()};
 $('#p').onclick=()=>trace((i+n-1)%n,num);$('#n').onclick=()=>trace((i+1)%n,num);
 if(num||told)name();else{told=true;clip(HELP);au.onended=()=>{au.onended=null;if(cv.isConnected)name()}}}
+// letter or number finished: its picture grows and shrinks, with stars and fireworks (no flashing)
+function reward(pic){app.querySelector('#reward')?.remove();const box=document.createElement('div');box.id='reward';box.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9;display:flex;align-items:center;justify-content:center';
+const big=document.createElement('div');big.textContent=pic;const many=[...pic].length>2;big.style.cssText=`font-size:${many?'2.4rem':'9rem'};line-height:1.2;max-width:90%;text-align:center;filter:drop-shadow(0 6px 10px #0005)`;box.append(big);app.append(box);
+big.animate([{transform:'scale(.2)'},{transform:'scale(1.35)'},{transform:'scale(.85)'},{transform:'scale(1.3)'},{transform:'scale(.9)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:2600,easing:'ease-in-out',fill:'forwards'});
+[[.5,.45,0],[.22,.25,350],[.78,.3,700],[.3,.7,1100],[.72,.68,1500]].forEach(([px,py,wait])=>{for(let k=0;k<22;k++){const d=document.createElement('span'),a=k/22*6.283,r=60+Math.random()*80;d.textContent=rnd(['⭐','✨','🌟','🎉','🔴','🟡','🔵','🟢']);d.style.cssText=`position:absolute;left:${px*100}%;top:${py*100}%;font-size:${.8+Math.random()}rem;opacity:0`;box.append(d);
+d.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+50}px)`,opacity:0}],{duration:1100,delay:wait,easing:'cubic-bezier(.15,.7,.4,1)'})}});
+pop();setTimeout(()=>box.remove(),3000)}
 const PH={"b": D[100], "a": D[101], "t": D[102], "c": D[103], "h": D[104], "m": D[105], "p": D[110], "i": D[111], "n": D[112], "g": D[113], "s": D[114], "d": D[115], "o": D[116], "u": D[117], "e": D[118], "f": D[119], "x": D[120]},BL=[D[106], D[107], D[108], D[109], D[121], D[122], D[123], D[124], D[125], D[126], D[127], D[128], D[129], D[130], D[131], D[132]];
 const BW=[['bat','🦇'],['cat','🐱'],['hat','🎩'],['mat','🟫'],['pin','📌'],['pig','🐷'],['sit','🪑'],['dog','🐶'],['pot','🍲'],['sun','☀️'],['cup','☕'],['bus','🚌'],['hen','🐔'],['bed','🛏️'],['net','🥅'],['fox','🦊']];let hint=true;
 function word(i){au.onended=null;const [w,pic]=BW[i];let pos=0;
