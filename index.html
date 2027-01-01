@@ -50,6 +50,9 @@ main:has(.paint){padding:.4rem .3rem}main:has(.paint)~button{display:none!import
 @media (max-width:345px){.paint .tools{gap:.15rem;padding:0 .15rem}.paint .tools button{font-size:.72rem;padding:.1rem .25rem}.paint .tools button.turn{min-width:2.2rem;font-size:1.1rem}.paint .tools h2{font-size:.8rem}.paint .tools h2.won{padding:0 .1rem}}
 .paint #pal{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;padding:0 .4rem .35rem}
 .paint #pal button{min-height:clamp(2.4rem,7vh,3.5rem)!important;border-radius:1rem}
+/* keep bottom buttons clear of the phone's own buttons */
+main:not(:has(.paint)):not(:has(.menu.home)){padding-bottom:3.5rem}main:has(.menu.home)~button{margin-bottom:2rem!important}
+.paint #pal{padding-bottom:1.5rem}canvas{max-width:min(16rem,32vh)}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e88e5">
 </head><body><main id="app"><p>Loading…</p></main>
 <script src="data.js"></script>
