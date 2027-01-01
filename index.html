@@ -58,6 +58,14 @@ main:has(canvas) h2{margin:.2rem 0;font-size:1.25rem}main:has(canvas) #s,main:ha
 main:has(canvas) .bar button{min-height:2.4rem;font-size:.9rem;padding:.2rem .7rem}main:has(canvas) .row button{min-height:2.8rem;font-size:1rem;padding:.3rem .8rem}
 main:has(canvas) #msg{margin:.2rem 0;min-height:1.6rem}main:has(canvas) .row{margin-top:.4rem}
 canvas{display:block;margin:auto;width:min(100%,max(15rem,calc(100dvh - 17rem)));max-width:30rem}
+/* tracing page fills the screen: big picture and buttons, swipe below or above the board */
+main:has(canvas){display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:.4rem .4rem 2.5rem;touch-action:pan-y}
+main:has(canvas) .bar button{min-height:2.8rem;font-size:1rem}
+main:has(canvas) #s,main:has(canvas) #nm{min-height:3.8rem!important;font-size:1.25rem!important}
+main:has(canvas) h2{font-size:1.6rem;display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.5rem 0}h2 .pic{font-size:3.4rem;line-height:1}
+main:has(canvas) .row button{min-height:4.6rem;font-size:1.3rem;flex:1;padding:.3rem}
+main:has(canvas) .row:first-of-type button{min-height:3.8rem}
+canvas{width:min(100%,max(14rem,calc(100dvh - 22rem)))}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e88e5">
 </head><body><main id="app"><p>Loading…</p></main>
 <script src="data.js"></script>
@@ -277,7 +285,7 @@ const words='Apple 🍎,Ball ⚽,Cat 🐱,Dog 🐶,Egg 🥚,Fish 🐟,Grapes �
 const PRAISE=D[88],HELP=D[89],NUM=[D[90], D[91], D[92], D[93], D[94], D[95], D[96], D[97], D[98], D[99]];
 let told=false;
 function trace(i,num){const L=num?String(i+1):String.fromCharCode(65+i),n=num?10:26;
-const title=num?`Number ${L} ${'⭐'.repeat(i+1)}`:`${L} ${L.toLowerCase()}: ${words[i]}`;
+const title=num?`Number ${L} ${'⭐'.repeat(i+1)}`:`${L} ${L.toLowerCase()}: ${words[i].split(' ')[0]} <span class="pic">${words[i].split(' ')[1]}</span>`;
 app.innerHTML=`<div class="bar"><button id="h">🏠 Home</button><span></span></div><div style="font-size:2rem">👉 ${num?'🔤':'🔊'} 👂</div><div class="row">${num?'':'<button id="s" style="flex:1;font-size:1.6rem;min-height:5.5rem;background:var(--a);color:#17325c">🔊 Tap: Sound</button>'}<button id="nm" style="flex:1">🔤 Tap: Name</button></div><p>Then ☝️ draw ✏️</p><h2>${title}</h2><canvas width="300" height="300" aria-label="Trace ${L}"></canvas><p id="msg" aria-live="polite"></p><div class="row"><button id="p">⬅️ Back</button><button id="c">🧽 Clear</button><button id="n">Next ➡️</button></div>`;
 const cv=app.querySelector('canvas'),x=cv.getContext('2d'),$=s=>app.querySelector(s);let down=false,done=false,used=false,dots=[],total=0,good=0,last;
 const glyph=(c,col)=>{c.font=`800 ${L.length>1?225:315}px 'Baloo 2',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(L,150,165,290)};
@@ -286,18 +294,22 @@ const o=document.createElement('canvas');o.width=o.height=300;const q=o.getConte
 for(let y=4;y<300;y+=10)for(let X=4;X<300;X+=10)if(d[(y*300+X)*4+3]>128)dots.push({x:X,y,hit:false})};
 reset();document.fonts&&document.fonts.ready.then(()=>{if(cv.isConnected&&!used)reset()});
 const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
-const mark=(a,b)=>{total++;let near=false;for(const d of dots){const k=Math.hypot(d.x-a,d.y-b);if(k<30)d.hit=true;if(k<25)near=true}if(near)good++};
+const mark=(a,b)=>{total++;let near=false;for(const d of dots){const k=Math.hypot(d.x-a,d.y-b);if(k<36)d.hit=true;if(k<25)near=true}if(near)good++};
 let wait;cv.onpointerdown=e=>{if(done)return;clearTimeout(wait);down=true;used=true;cv.setPointerCapture(e.pointerId);last=at(e);mark(...last)};
 cv.onpointermove=e=>{if(!down||done)return;const p=at(e),steps=Math.ceil(Math.hypot(p[0]-last[0],p[1]-last[1])/8)||1;
-x.lineWidth=34;x.lineCap=x.lineJoin='round';x.strokeStyle='#ff5c85';x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();
+x.lineWidth=44;x.lineCap=x.lineJoin='round';x.strokeStyle='#ff5c85';x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();
 for(let s=1;s<=steps;s++)mark(last[0]+(p[0]-last[0])*s/steps,last[1]+(p[1]-last[1])*s/steps);last=p};
-cv.onpointerup=cv.onpointercancel=()=>{down=false;if(dots.length&&dots.filter(d=>d.hit).length/dots.length>.7&&good/total>.5){if($('#msg').textContent!=='⭐ Great drawing!')note(num?'num':'abc');$('#msg').textContent='⭐ Great drawing!'}
-if(!won&&dots.length&&dots.filter(d=>d.hit).length/dots.length>.82&&good/total>.5){won=true;reward(num?'⭐'.repeat(i+1):words[i].split(' ')[1]);
-later=setTimeout(()=>{if(cv.isConnected){au.onended=null;clip(num?NUM[i]:AS[i])}},500)}};
+const complete=()=>{if(!dots.length||good/total<=.4)return false;const parts={};let n=0;
+for(const d of dots){const k=(d.x/60|0)+','+(d.y/60|0),q=parts[k]||(parts[k]=[0,0]);q[0]++;if(d.hit){q[1]++;n++}}
+return n/dots.length>=.93&&Object.values(parts).every(q=>q[0]<12||q[1]/q[0]>=.6)};
+cv.onpointerup=cv.onpointercancel=()=>{down=false;if(won||!complete())return;won=true;note(num?'num':'abc');$('#msg').textContent='⭐ Great drawing!';reward(num?'⭐'.repeat(i+1):words[i].split(' ')[1]);
+later=setTimeout(()=>{if(cv.isConnected){au.onended=null;clip(num?NUM[i]:AS[i])}},500)};
 au.onended=null;const name=()=>{au.onended=null;clip(num?NUM[i]:AN[i])};
 $('#h').onclick=home;$('#nm').onclick=name;if(!num)$('#s').onclick=()=>{au.onended=null;clip(AS[i])};
 $('#c').onclick=()=>{$('#msg').textContent='';reset()};
 $('#p').onclick=()=>trace((i+n-1)%n,num);$('#n').onclick=()=>trace((i+1)%n,num);
+let from=null;app.onpointerdown=e=>{from=e.target.closest('canvas')?null:[e.clientX,e.clientY]};
+app.onpointerup=e=>{if(!from||!cv.isConnected){from=null;return}const dx=e.clientX-from[0],dy=e.clientY-from[1];from=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))trace((i+(dx<0?1:n-1))%n,num)};
 if(num||told)name();else{told=true;clip(HELP);au.onended=()=>{au.onended=null;if(cv.isConnected)name()}}}
 // letter or number finished: its picture grows and shrinks, with stars and fireworks (no flashing)
 function reward(pic){app.querySelector('#reward')?.remove();const box=document.createElement('div');box.id='reward';box.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9;display:flex;align-items:center;justify-content:center';
