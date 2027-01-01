@@ -219,7 +219,7 @@ const art=n=>`<svg viewBox="0 0 200 200" role="img" aria-label="${n}" style="wid
 const COLN=[D[80], D[81], D[82], D[83], D[84], D[85], D[86], D[87]];
 function paintMenu(){au.pause();const list=paintOrder();app.innerHTML=`<div class="bar"><button>🏠 Home</button><span>⭐ ${doneList('paint').length} / ${list.length}</span></div><h2>Pick a picture</h2><div class="grid"></div>`;app.querySelector('button').onclick=home;list.forEach(n=>{const b=document.createElement('button');b.innerHTML=art(n);tile(b,'paint',list,n,()=>paint(n));app.querySelector('.grid').append(b)});
 const next=list.findIndex(x=>!doneList('paint').includes(x));if(next>3)app.querySelector('.grid').children[next].scrollIntoView({block:'center'})}
-function paint(n){let col='#e53935';app.innerHTML=`<div class="paint"><div class="bar"><button id="h" aria-label="Pictures">⬅️</button><button id="pv" aria-label="Previous">◀</button><div class="ex">Colour like this${art(n)}</div><button id="nx" aria-label="Next">▶</button><button id="c" aria-label="Clear">🧽</button></div><div class="board">${art(n)}</div><div id="pal"></div></div>`;scrollTo(0,0);
+function paint(n){let col='#e53935';let FREE=false;try{FREE=localStorage.getItem('bb-free')==='1'}catch(e){}app.innerHTML=`<div class="paint"><div class="bar"><button id="h" aria-label="Pictures">⬅️</button><button id="pv" aria-label="Previous">◀</button><div class="ex"><button id="md" style="font-size:.8rem;padding:.25rem .4rem;min-height:2rem;margin:0">${FREE?'🎨 My colours':'👀 Copy this'} 🔁</button>${art(n)}</div><button id="nx" aria-label="Next">▶</button><button id="c" aria-label="Clear">🧽</button></div><div class="board">${art(n)}</div><div id="pal"></div></div>`;scrollTo(0,0);
 ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#8d6e63'].forEach((c,i)=>{const b=document.createElement('button');b.style.cssText=`background:${c};color:#fff;min-height:3.5rem;padding:0`;b.setAttribute('aria-label',['red','orange','yellow','green','blue','purple','pink','brown'][i]);b.textContent=i?'':'✓';b.onclick=()=>{au.onended=null;clip(COLN[i]);col=c;app.querySelectorAll('#pal button').forEach(x=>x.textContent='');b.textContent='✓'};app.querySelector('#pal').append(b)});
 let finger=true,line=null;const svg=app.querySelector('.board svg'),NS='http://www.w3.org/2000/svg',el=t=>document.createElementNS(NS,t);svg.classList.add('draw');
 const row=document.createElement('div');row.className='row tools';app.querySelector('#pal').before(row);
@@ -227,8 +227,8 @@ const row=document.createElement('div');row.className='row tools';app.querySelec
 const at=e=>{const r=svg.getBoundingClientRect();const v=svg.viewBox.baseVal;return v.x+(e.clientX-r.left)*v.width/r.width+','+(v.y+(e.clientY-r.top)*v.height/r.height)};
 const bb=svg.getBBox(),side=Math.max(bb.width,bb.height)+10;svg.setAttribute('viewBox',`${bb.x+bb.width/2-side/2} ${bb.y+bb.height/2-side/2} ${side} ${side}`);const shapes=[...svg.children],pts=shapes.map(()=>[]),sp=svg.createSVGPoint();for(let y=2;y<200;y+=3)for(let x=2;x<200;x+=3){sp.x=x;sp.y=y;for(let k=shapes.length-1;k>=0;k--)if(shapes[k].isPointInFill(sp)){pts[k].push({x,y,c:''});break}}
 let cheered=false,cur=0,prev=null;const tint=document.createElement('i'),rgb=c=>{if(!c)return'';tint.style.color=c;return tint.style.color};
-const match=i=>{const want=ex.querySelector('svg').children[i].style.fill;return pts[i].filter(d=>rgb(d.c)===want).length>=pts[i].length*.98};
-const right=(i,c)=>rgb(c)===ex.querySelector('svg').children[i].style.fill;
+const match=i=>{if(FREE)return pts[i].filter(d=>d.c).length>=pts[i].length*.95;const want=ex.querySelector('svg').children[i].style.fill;return pts[i].filter(d=>rgb(d.c)===want).length>=pts[i].length*.98};
+const right=(i,c)=>FREE||rgb(c)===ex.querySelector('svg').children[i].style.fill;
 const no=()=>{au.onended=null;clip(WRONG);ex.animate([{transform:'scale(1)'},{transform:'scale(1.15) rotate(-6deg)'},{transform:'scale(1.15) rotate(6deg)'},{transform:'scale(1)'}],{duration:600})};
 const check=()=>{if(cheered||!pts.every((p,i)=>match(i)))return;cheered=true;finish('paint',n);note('paint');celebrate()};
 const mark=(a,b)=>{const P=pts[cur],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/5)||1;for(let k=0;k<=steps;k++){const x=a[0]+(b[0]-a[0])*k/steps,y=a[1]+(b[1]-a[1])*k/steps;P.forEach(d=>{if(Math.hypot(d.x-x,d.y-y)<12)d.c=col})}};
@@ -239,6 +239,7 @@ shapes.forEach((s,i)=>{s.addEventListener('touchstart',e=>{if(finger)e.preventDe
 layer(s,i);
 line=stroke(s,col,at(e)+' '+at(e));svg.setPointerCapture(e.pointerId);cur=i;prev=at(e).split(',').map(Number);mark(prev,prev)}});
 svg.onpointermove=e=>{if(!line)return;const q=at(e);line.setAttribute('points',line.getAttribute('points')+' '+q);const b=q.split(',').map(Number);mark(prev,b);prev=b};svg.onpointerup=svg.onpointercancel=()=>{if(!line)return;line=null;check();save()};
+app.querySelector('#md').onclick=()=>{try{localStorage.setItem('bb-free',FREE?'0':'1')}catch(e){}paint(n)};
 const list=paintOrder(),go=d=>{let j=list.indexOf(n)+d;if(j<0){const o=list.filter(x=>isOpen('paint',list,x));j=list.indexOf(o[o.length-1])}else j%=list.length;
 if(!isOpen('paint',list,list[j])){shake(app.querySelector('h2'));return}paint(list[j])};app.querySelector('#pv').onclick=()=>go(-1);app.querySelector('#nx').onclick=()=>go(1);
 const title=document.createElement('h2');title.textContent=n;row.firstChild.after(title);
