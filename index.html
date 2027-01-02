@@ -14,6 +14,9 @@ main{max-width:30rem;margin:auto;padding:1rem}
 h1{font-size:2rem;margin:.3rem 0}h2{font-size:1.5rem;margin:.6rem 0}
 button{font:800 1.4rem 'Baloo 2',system-ui,sans-serif;border:0;border-radius:1.4rem;background:var(--card);color:var(--ink);padding:1rem;min-height:5rem;cursor:pointer;box-shadow:0 .35rem 0 #0003}
 button:active{transform:translateY(.25rem)}button:focus-visible{outline:4px solid var(--b)}
+.tapme{position:relative}.tapme::after{content:'👆';position:absolute;right:6%;bottom:-.4rem;font-size:2.8rem;line-height:1;pointer-events:none;z-index:2;animation:tapme 1s ease-in-out infinite}
+.menu.home .tapme::after{right:.2rem;bottom:auto;top:.7rem;font-size:2rem}
+@keyframes tapme{50%{transform:translate(-10px,-12px) scale(.85)}}
 .menu{display:grid;gap:1rem}.menu button{color:#17325c}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.grid button{font-size:3.5rem;min-height:7rem}
 .show{font-size:3rem;min-height:8rem;line-height:1.5;overflow-wrap:anywhere}
@@ -76,6 +79,8 @@ const AN=[D[1], D[2], D[3], D[4], D[5], D[6], D[7], D[8], D[9], D[10], D[11], D[
 function clip(d){au.pause();au.src='data:audio/mpeg;base64,'+d;try{speechSynthesis.cancel()}catch(e){}au.play().catch(e=>{if(e&&e.name==='AbortError')return;const m=document.getElementById('msg');if(m)m.textContent='🔇 Tap 🔊 again and turn volume up'})}
 ['touchstart','touchmove'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('canvas,.draw'))e.preventDefault()},{passive:false}));
 const app=document.getElementById('app');
+// games are left out, so the finger never points at an answer
+new MutationObserver(()=>{const b=app.querySelector('.menu button,.grid.pick button');if(b&&!b.classList.contains('tapme'))b.classList.add('tapme')}).observe(app,{childList:true,subtree:true});
 // no long-press menu, so nothing offers Download / Save
 addEventListener('contextmenu',e=>e.preventDefault());addEventListener('dragstart',e=>e.preventDefault());
 document.head.insertAdjacentHTML('beforeend','<style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}video::-internal-media-controls-download-button{display:none}</style>');
@@ -114,7 +119,7 @@ const paintOrder=()=>{const size=n=>(PICS[n].match(/<(circle|path|ellipse|rect)/
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let LOG={};try{LOG=JSON.parse(localStorage.getItem('bb-log'))||{}}catch(e){}
 function note(k){const t=dayKey(new Date());LOG[t]=LOG[t]||{};LOG[t][k]=(LOG[t][k]||0)+1;Object.keys(LOG).sort().slice(0,-60).forEach(x=>delete LOG[x]);try{localStorage.setItem('bb-log',JSON.stringify(LOG))}catch(e){}}
-function puzzleMenu(){au.pause();app.innerHTML='<div class="bar"><button>🏠 Home</button><span></span></div><h2>🧩 Pick a puzzle</h2><div class="row" id="lv"></div><div class="grid" style="margin-top:.8rem"></div>';
+function puzzleMenu(){au.pause();app.innerHTML='<div class="bar"><button>🏠 Home</button><span></span></div><h2>🧩 Pick a puzzle</h2><div class="row" id="lv"></div><div class="grid pick" style="margin-top:.8rem"></div>';
 app.querySelector('button').onclick=home;
 [[2,'4 pieces'],[3,'9 pieces']].forEach(([n,t])=>{const b=document.createElement('button');b.textContent=(jigN===n?'✓ ':'')+t;b.onclick=()=>{jigN=n;puzzleMenu()};app.querySelector('#lv').append(b)});
 JIG.forEach((p,i)=>{const b=document.createElement('button');b.style.padding='.5rem';b.setAttribute('aria-label',p[0]);b.innerHTML=`<svg viewBox="0 0 300 300" style="width:100%;border-radius:1rem">${scene(p)}</svg>`;tile(b,'p'+jigN*jigN,JIG.map(x=>x[0]),p[0],()=>puzzle(i));app.querySelector('.grid').append(b)})}
@@ -234,7 +239,7 @@ add('Snowman','BBWRO',C(100,145,48)+C(100,70,36)+Q(72,15,56,28)+Q(70,98,60,14)+P
 add('Train','RBYWUU',Q(20,85,110,65)+Q(130,45,55,105)+Q(142,60,30,32)+Q(40,45,25,40)+C(55,158,22)+C(145,158,22));
 const art=n=>`<svg viewBox="0 0 200 200" role="img" aria-label="${n}" style="width:100%;fill:#fff;stroke:#222;stroke-width:4;stroke-linejoin:round">${PICS[n]}</svg>`;
 const COLN=[D[80], D[81], D[82], D[83], D[84], D[85], D[86], D[87]];
-function paintMenu(){au.pause();const list=paintOrder();app.innerHTML=`<div class="bar"><button>🏠 Home</button><span>⭐ ${list.filter(x=>doneList('paint').includes(x)).length} / ${list.length}</span></div><h2>Pick a picture</h2><div class="grid"></div>`;app.querySelector('button').onclick=home;list.forEach(n=>{const b=document.createElement('button');b.innerHTML=art(n);tile(b,'paint',list,n,()=>paint(n));app.querySelector('.grid').append(b)});
+function paintMenu(){au.pause();const list=paintOrder();app.innerHTML=`<div class="bar"><button>🏠 Home</button><span>⭐ ${list.filter(x=>doneList('paint').includes(x)).length} / ${list.length}</span></div><h2>Pick a picture</h2><div class="grid pick"></div>`;app.querySelector('button').onclick=home;list.forEach(n=>{const b=document.createElement('button');b.innerHTML=art(n);tile(b,'paint',list,n,()=>paint(n));app.querySelector('.grid').append(b)});
 const next=list.findIndex(x=>!doneList('paint').includes(x));if(next>3)app.querySelector('.grid').children[next].scrollIntoView({block:'center'})}
 function paint(n){let col='#e53935';let FREE=false;try{FREE=localStorage.getItem('bb-free')==='1'}catch(e){}app.innerHTML=`<div class="paint"><div class="bar"><button id="h" aria-label="Pictures">⬅️</button><button id="pv" aria-label="Previous">◀</button><div class="ex"><button id="md" style="font-size:.8rem;padding:.25rem .4rem;min-height:2rem;margin:0">${FREE?'🎨 My colours':'👀 Copy this'} 🔁</button>${art(n)}</div><button id="nx" aria-label="Next">▶</button><button id="c" aria-label="Clear">🧽</button></div><div class="board">${art(n)}</div><div id="pal"></div></div>`;scrollTo(0,0);
 ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#8d6e63'].forEach((c,i)=>{const b=document.createElement('button');b.style.cssText=`background:${c};color:#fff;min-height:3.5rem;padding:0`;b.setAttribute('aria-label',['red','orange','yellow','green','blue','purple','pink','brown'][i]);b.textContent=i?'':'✓';b.onclick=()=>{au.onended=null;clip(COLN[i]);col=c;app.querySelectorAll('#pal button').forEach(x=>x.textContent='');b.textContent='✓'};app.querySelector('#pal').append(b)});
@@ -305,13 +310,13 @@ const msg=app.querySelector('#msg');
 loadAB().then(A=>{if(!msg.isConnected)return;msg.textContent=T('👉 Tap a picture','👉 चित्रावर टॅप करा');
 const all=W.s.flatMap(([g])=>A[g]);if(w==='body')app.append(kidPicker(()=>world(w)));
 const play=document.createElement('button');play.textContent=T('❓ Play: Which one?','❓ खेळ: ओळखा पाहू?');play.style.cssText='display:block;width:100%;background:var(--a);color:#17325c';play.onclick=()=>guess(w,all,0,'');app.append(play);
-W.s.forEach(([g,head])=>{if(head){const h=document.createElement('h2');h.textContent=T(...head);app.append(h)}const grid=document.createElement('div');grid.className='grid';grid.style.marginTop='1rem';
+W.s.forEach(([g,head])=>{if(head){const h=document.createElement('h2');h.textContent=T(...head);app.append(h)}const grid=document.createElement('div');grid.className='grid pick';grid.style.marginTop='1rem';
 A[g].forEach(r=>{const b=document.createElement('button');b.innerHTML=`${w==='body'?partArt(r.id):r.e}<div style="font-size:1.2rem">${NAMES[r.id][ML==='mr'?1:0]}</div>`;b.onclick=()=>card(w,all,all.indexOf(r),A);grid.append(b)});app.append(grid)})}).catch(()=>{if(msg.isConnected)msg.textContent='📶 Connect to internet and try again'})}
 function card(w,all,i,A){const r=all[i],n=all.length,snd=A.snd&&A.snd[r.id],isBody=w==='body';au.onended=null;au.pause();
 app.innerHTML=`<div class="bar"><button id="h">⬅️ Back</button><span>${i+1} / ${n}</span></div><button id="pic" aria-label="${NAMES[r.id][0]}" style="display:block;width:100%;margin-top:.6rem;${isBody?'padding:.4rem':'font-size:8rem;line-height:1.3'}">${isBody?bodySvg(inMouth(r.id)):r.e}</button><h2>${r[ML]}</h2><p style="font-size:1.3rem;margin:.4rem 0">${T(r.ef,r.mf)}</p>${r.x?`<p style="font-size:1.15rem;margin:.4rem 0">${T(r.xe,r.xm)}</p>`:''}${snd?`<button id="v" style="display:block;width:100%;background:var(--a);color:#17325c">${r.e} 🔊 ${T('My sound','माझा आवाज')}</button>`:''}<p id="msg" aria-live="polite"></p><div class="row"><button id="p">⬅️</button><button id="a">🔊 ${T('Again','पुन्हा')}</button><button id="nx">➡️</button></div>`;
 const $=x=>app.querySelector(x),wig=()=>$('#pic').animate([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-3deg)'},{transform:'scale(1.08) rotate(3deg)'},{transform:'scale(1)'}],{duration:700});
-const speak=()=>{const list=[...r.a[ML]];if(r.x)list.push(r.x[ML]);if(snd)list.push(A.say[ML],snd);const t0=Date.now();seq(list,isBody&&i<n-1?()=>{const mine=SQ,pic=$('#pic');setTimeout(()=>{if(mine===SQ&&pic&&pic.isConnected)card(w,all,i+1,A)},Math.max(1200,6600-(Date.now()-t0)))}:null);isBody?showPart($('#pic svg'),r.id):wig()};
-$('#h').onclick=()=>world(w);$('#a').onclick=speak;$('#pic').onclick=isBody?()=>card(w,all,(i+1)%n,A):speak;if(snd)$('#v').onclick=()=>{seq([A.say[ML],snd]);wig()};
+const speak=()=>{const list=[...r.a[ML]];if(r.x)list.push(r.x[ML]);if(snd)list.push(A.say[ML],snd);const t0=Date.now();seq(list,(isBody||w==='about')&&i<n-1?()=>{const mine=SQ,pic=$('#pic');setTimeout(()=>{if(mine===SQ&&pic&&pic.isConnected)card(w,all,i+1,A)},Math.max(1500,isBody?6600-(Date.now()-t0):0))}:null);isBody?showPart($('#pic svg'),r.id):wig()};
+$('#h').onclick=()=>world(w);$('#a').onclick=speak;$('#pic').onclick=isBody||w==='about'?()=>card(w,all,(i+1)%n,A):speak;if(snd)$('#v').onclick=()=>{seq([A.say[ML],snd],i<n-1?()=>{const mine=SQ,pic=$('#pic');setTimeout(()=>{if(mine===SQ&&pic.isConnected)card(w,all,i+1,A)},1500)}:null);wig()};
 $('#p').onclick=()=>card(w,all,(i+n-1)%n,A);$('#nx').onclick=()=>card(w,all,(i+1)%n,A);speak()}
 // our own girl and boy, fully dressed; the picture zooms to the part being named
 let KID='girl';try{if(localStorage.getItem('bb-kid')==='boy')KID='boy'}catch(e){}
