@@ -316,11 +316,15 @@ const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.
 const mark=(a,b)=>{total++;let near=false;for(const d of dots){const k=Math.hypot(d.x-a,d.y-b);if(k<24)d.hit=true;if(k<28)near=true}if(near)good++};
 const seg=(a,b)=>{ik.lineWidth=pen;ik.lineCap=ik.lineJoin='round';ik.strokeStyle='#ff5c85';ik.beginPath();ik.moveTo(...a);ik.lineTo(b[0]+.01,b[1]);ik.stroke();
 const steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8)||1;for(let k=1;k<=steps;k++)mark(a[0]+(b[0]-a[0])*k/steps,a[1]+(b[1]-a[1])*k/steps)};
-cv.onpointerdown=e=>{if(done)return;down=true;cv.setPointerCapture(e.pointerId);last=at(e);seg(last,last)};
-cv.onpointermove=e=>{if(!down||done)return;const p=at(e);seg(last,p);last=p};
+// each finger has its own line, so a second touch is never joined to the first; a touch away from the letter is ignored
+const touches=new Map(),nearLetter=(a,b)=>dots.some(d=>Math.hypot(d.x-a,d.y-b)<42);
+const move=e=>{if(done||!touches.has(e.pointerId))return;const p=at(e),t=touches.get(e.pointerId);
+if(!t.last){if(!nearLetter(...p))return;t.last=p;down=true;seg(p,p);return}seg(t.last,p);t.last=p};
+cv.onpointerdown=e=>{if(done)return;cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,{last:null});move(e)};
+cv.onpointermove=move;
 // finished only when every stroke is covered
 const complete=()=>good/total>.4&&dots.filter(d=>d.hit).length>=dots.length*.92&&strokes.every(st=>st.filter(d=>d.hit).length>=st.length*.82);
-cv.onpointerup=cv.onpointercancel=()=>{if(!down)return;down=false;since=performance.now()+3000;if(won||!complete())return;won=true;note(num?'num':'abc');$('#msg').textContent='⭐ Great drawing!';reward(num?L:words[i].split(' ')[1],num);
+cv.onpointerup=cv.onpointercancel=e=>{const t=touches.get(e.pointerId);touches.delete(e.pointerId);if(!t||!t.last)return;down=[...touches.values()].some(q=>q.last);since=performance.now()+3000;if(won||!complete())return;won=true;note(num?'num':'abc');$('#msg').textContent='⭐ Great drawing!';reward(num?L:words[i].split(' ')[1],num);
 later=setTimeout(()=>{if(cv.isConnected){au.onended=null;clip(num?NUM[i]:AS[i])}},500)};
 au.onended=null;const name=()=>{au.onended=null;clip(num?NUM[i]:AN[i])};
 $('#h').onclick=home;$('#nm').onclick=name;if(!num)$('#s').onclick=()=>{au.onended=null;clip(AS[i])};
