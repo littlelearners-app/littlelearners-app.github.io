@@ -283,9 +283,10 @@ const h=app.querySelector('h2');h.classList.add('won');pop();setTimeout(()=>say(
 // class levels: Nursery, Junior KG, Senior KG. Nothing is locked; parents can switch any time.
 const LEVELS=[['🌱','Nursery','3–4 years','--c'],['🌼','Junior KG','4–5 years','--a'],['🌳','Senior KG','5–6 years','--b']];
 let LV=-1;try{const v=localStorage.getItem('bb-level');if(v!==null&&LEVELS[+v])LV=+v}catch(e){}
-const MENU=[['abc','num','about','body','habit','lines','count','shape','odd','paint','jig','story'],
-['abc','small','num','find','count','about','habit','shape','odd','paint','jig','story'],
-['abc','small','find','word','num','math','count','about','paint','jig','story']];
+const MENU=[['about','body','habit','lines','count','abc','num'],
+['abc','small','num','find','count','about','habit'],
+['abc','small','num','find','word','math','count','about']];
+const COMMON=['jig','paint','shape','odd','story'];
 let AFTER=null;
 function chooseLevel(){au.pause();au.onended=null;app.innerHTML='<div class="hero"><h1><img src="icon-192.png" alt="">Babudi</h1><p>Learn &amp; Play</p></div><h2>Choose your class</h2><div class="menu"></div>';
 LEVELS.forEach(([e,t,age,c],k)=>{const b=document.createElement('button');b.innerHTML=`<span style="font-size:3rem">${e}</span><br>${t}<br><small style="font-size:1rem">${age}</small>`;b.style.background=`var(${c})`;b.onclick=()=>{LV=k;jigN=k===2?3:2;try{localStorage.setItem('bb-level',k)}catch(e){}home()};app.querySelector('.menu').append(b)})}
@@ -336,8 +337,9 @@ setTimeout(()=>{if(!msg.isConnected)return;if(LV===2){AFTER=()=>find(kind,done+1
 else{first=false;know(lab(t),0);au.onended=null;clip(WRONG);b.disabled=true;b.style.opacity=.35;msg.textContent='❌ Try again'}};app.querySelector('.grid').append(b)})}
 function home(){au.pause();au.onended=null;AFTER=null;if(LV<0){chooseLevel();return}app.innerHTML=`<div class="hero"><h1><img src="icon-192.png" alt="">Babudi</h1><button id="lvl" style="font-size:1rem;min-height:2.4rem;padding:.2rem .9rem;color:#17325c;background:#fff">${LEVELS[LV][0]} ${LEVELS[LV][1]} · Change</button></div><div class="menu home"></div>`;app.querySelector('#lvl').onclick=chooseLevel;
 const TILE={paint:['🎨','Painting','--c'],story:['📖','Story time','--b'],abc:['✏️','Capital ABC','--a'],small:['🔡','Small abc','--b'],num:['✍️','Number tracing','--c'],word:['🔤','Build a Word','--b'],count:['🔢','Counting','--a'],math:['➕','Maths','--c'],shape:['🔷','Shapes','--b'],odd:['🔍','Odd one out','--c'],jig:['🧩','Puzzle','--a'],about:['🐄','Who am I?','--a'],body:['👀','My Body','--c'],habit:['🪥','Good Habits','--b'],lines:['〰️','Lines & Circle','--c'],find:['👂','Listen & Find','--a']};
-const more=Object.keys(TILE).filter(k=>!MENU[LV].includes(k));const add=(k,box)=>{const[e,l,c]=TILE[k],b=document.createElement('button');b.innerHTML='<span>'+e+'</span>'+l;b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;WORLD[k]?world(k):k==='lines'?lines():k==='find'?findMenu():k==='math'?mathMenu():k==='jig'?puzzleMenu():k==='paint'?paintMenu():k==='story'?stories():k==='word'?word(0):k==='count'?(countMax=[5,10,20][LV],play(k)):k==='abc'?trace(0):k==='small'?trace(0,false,true):k==='num'?trace(0,true):play(k)};box.append(b)};const main=app.querySelector('.menu.home');MENU[LV].forEach(k=>add(k,main));
-const h=document.createElement('h2');h.textContent='⭐ More to try';const extra=document.createElement('div');extra.className='menu home';app.append(h,extra);more.forEach(k=>add(k,extra))}
+const more=Object.keys(TILE).filter(k=>!MENU[LV].includes(k)&&!COMMON.includes(k));const add=(k,box)=>{const[e,l,c]=TILE[k],b=document.createElement('button');b.innerHTML='<span>'+e+'</span>'+l;b.style.background=`var(${c})`;b.onclick=()=>{stars=0;round=0;WORLD[k]?world(k):k==='lines'?lines():k==='find'?findMenu():k==='math'?mathMenu():k==='jig'?puzzleMenu():k==='paint'?paintMenu():k==='story'?stories():k==='word'?word(0):k==='count'?(countMax=[5,10,20][LV],play(k)):k==='abc'?trace(0):k==='small'?trace(0,false,true):k==='num'?trace(0,true):play(k)};box.append(b)};const main=app.querySelector('.menu.home');MENU[LV].forEach(k=>add(k,main));
+const head=t=>{const h=document.createElement('h2');h.textContent=t;return h},group=(t,list)=>{const box=document.createElement('div');box.className='menu home';app.append(head(t),box);list.forEach(k=>add(k,box))};
+main.before(head('📚 Learn'));group('🎮 Play & Stories',COMMON);group('⭐ More to try',more)}
 const words='Apple 🍎,Ball ⚽,Cat 🐱,Dog 🐶,Egg 🥚,Fish 🐟,Grapes 🍇,Hat 🎩,Igloo 🛖,Jug 🏺,Kite 🪁,Lion 🦁,Mango 🥭,Nest 🪺,Orange 🍊,Parrot 🦜,Queen 👸,Rabbit 🐰,Sun ☀️,Tiger 🐯,Umbrella ☂️,Van 🚐,Watch ⌚,Box 📦,Yo-yo 🪀,Zebra 🦓'.split(',');
 const PRAISE=D[88],HELP=D[89],NUM=[D[90], D[91], D[92], D[93], D[94], D[95], D[96], D[97], D[98], D[99]];
 let told=false;
